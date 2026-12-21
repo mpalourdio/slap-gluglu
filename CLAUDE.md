@@ -1,6 +1,6 @@
 # Slap Gluglu
 
-Mobile-first parody browser game: slap a caricature as many times as possible in 45 seconds.
+Mobile-first parody browser game: hit a caricature as many times as possible in 45 seconds, with a slap, toy suction arrows, tomatoes or trash.
 Live at https://mpalourdio.github.io/slap-gluglu/
 
 ## Structure
@@ -18,8 +18,11 @@ Live at https://mpalourdio.github.io/slap-gluglu/
 
 ## Things to know
 
-- The JS relies on the SVG ids `head`, `calm`, `ouch`, `cheekL`, `cheekR`, `hand` and `pow`. If the face moves, also adjust the hand position and rotation origin in `animateSlap`.
-- Slaps use `pointerdown`, not `click`, so that every finger counts without delay.
+- The JS relies on the SVG ids `head`, `calm`, `ouch`, `cheekL`, `cheekR`, `hand`, `stuck`, `flying` and `pow`. If the face moves, also adjust `animateHand` and the rotation origin in `shakeHead`.
+- Projectiles are SVG shapes in `<defs>`, drawn around their impact point. A new one needs an entry in `WEAPONS`, a button in `#weapons`, a sound in `playHit` and an animation in `animateHit`. Keep them cartoonish: no realistic weapon, no blood.
+- `#stuck` is inside the head so that objects follow it; `#flying` is outside. Each is capped at `MAX_STUCK`.
+- Quotes whose source ends with `2026` are shown first (`showQuote`).
+- Hits use `pointerdown`, not `click`, so that every finger counts without delay.
 - Sound is synthesized with Web Audio and must be unlocked from a user gesture (`initAudio`).
 - `SITE_URL` in the JS and the Open Graph tags both hold the public URL: change them together.
 - Facebook ignores prefilled text, and Instagram has no web URL to prefill a post, hence the copy to clipboard.
@@ -27,4 +30,4 @@ Live at https://mpalourdio.github.io/slap-gluglu/
 
 ## Checking a change
 
-Play a full game in a browser at 375x667, then check 320x568 and landscape: slap count, quote bubble, results screen, share links, replay. Sound, vibration and the native share sheet need a real phone.
+Play a full game in a browser at 375x667, then check 320x568 and landscape: hit count, each projectile, quote bubble, results screen, share links, replay. Sound, vibration and the native share sheet need a real phone.
