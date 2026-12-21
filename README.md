@@ -14,7 +14,7 @@ Petit jeu parodique pour navigateur, pensé d'abord pour le smartphone : 45 seco
 - Record conservé sur l'appareil
 - Partage du score : Facebook, Instagram, X, WhatsApp, Telegram, Bluesky, ou menu de partage du téléphone
 
-Facebook n'accepte pas de texte prérempli : seul le lien est partagé. Pour Instagram, le score est copié et reste à coller.
+Facebook et Instagram n'acceptent pas de texte prérempli : le score est copié au clic et reste à coller dans le post.
 
 ## Lancer en local
 
