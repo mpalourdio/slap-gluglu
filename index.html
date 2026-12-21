@@ -37,11 +37,11 @@
   header div { font-size: 14px; min-width: 90px; }
   header strong { display: block; font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums; }
   #time.low { color: #d7263d; }
-  #quoteArea { height: 88px; flex: none; display: flex; align-items: center; justify-content: center; }
+  #quoteArea { height: 94px; flex: none; display: flex; align-items: center; justify-content: center; }
   #quote {
     position: relative; margin: 0; padding: 8px 14px; max-width: 100%;
     background: #fff; border: 3px solid #1d1b2e; border-radius: 16px;
-    font-size: 16px; line-height: 1.2; text-align: center;
+    font-size: 16px; line-height: 1.2; text-align: center; text-wrap: balance;
   }
   #quote::after {
     content: ""; position: absolute; left: 50%; bottom: -9px; width: 12px; height: 12px;
@@ -52,9 +52,20 @@
   #head { cursor: pointer; touch-action: none; outline: none; }
   #head:focus-visible #face { stroke-width: 9; }
   .fx { pointer-events: none; }
+  #weapons {
+    flex: none; position: relative; display: flex; justify-content: center; gap: 10px;
+    padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); background: #ffd23f;
+  }
+  #weapons button {
+    width: 66px; height: 58px; padding: 0; display: grid; place-items: center;
+    background: #fff; border: 3px solid #1d1b2e; border-radius: 14px;
+    cursor: pointer; touch-action: manipulation;
+  }
+  #weapons button[aria-pressed="true"] { background: #ff8a3d; box-shadow: 0 0 0 3px #1d1b2e; }
+  #weapons svg { width: 44px; height: 44px; pointer-events: none; }
   .panel {
     position: fixed; inset: 0; z-index: 1;
-    display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px;
+    display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 12px;
     padding: 24px; text-align: center; overflow-y: auto;
     background: rgba(255, 210, 63, .93);
   }
@@ -84,6 +95,12 @@
     #quote cite { font-size: 10px; }
   }
   @media (max-height: 480px) {
+    #game { padding-top: calc(4px + env(safe-area-inset-top)); }
+    #quoteArea { height: 72px; }
+    #quote { font-size: 14px; padding: 5px 12px; }
+    #weapons { padding: 4px 0; }
+    #weapons button { height: 40px; }
+    #weapons svg { width: 32px; height: 32px; }
     .panel { gap: 6px; padding: 8px 24px; }
     .panel button { padding: 8px 24px; }
     #score { font-size: 56px; }
@@ -94,11 +111,43 @@
 <main id="game">
   <header>
     <div>Temps<strong id="time">45</strong></div>
-    <div>Gifles<strong id="count">0</strong></div>
+    <div>Coups<strong id="count">0</strong></div>
   </header>
   <div id="quoteArea"><blockquote id="quote" hidden><span id="quoteText"></span><cite id="quoteSource"></cite></blockquote></div>
 
-  <svg id="stage" viewBox="0 0 400 520" role="group" aria-label="Caricature de Raphaël Glucksmann à gifler">
+  <!-- Projectiles, drawn around their impact point -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <g id="arrow" stroke="#1d1b2e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M6 0 L78 0" fill="none" stroke-width="11"/>
+        <path d="M6 0 L78 0" fill="none" stroke="#f4c27a" stroke-width="5"/>
+        <path d="M60 -3 L72 -15 L92 -15 L82 0 L92 15 L72 15 L60 3Z" fill="#2f7de1"/>
+        <path d="M0 -17 Q20 -12 20 0 Q20 12 0 17 Q-6 0 0 -17Z" fill="#e8413c"/>
+      </g>
+      <g id="tomato" stroke="#1d1b2e" stroke-width="4" stroke-linejoin="round">
+        <path d="M-24 2 Q-26 -20 0 -18 Q26 -20 24 2 Q22 23 0 23 Q-22 23 -24 2Z" fill="#e8413c"/>
+        <path d="M0 -14 L-13 -19 L-4 -22 L0 -32 L4 -22 L13 -19Z" fill="#3d9b4a"/>
+      </g>
+      <g id="splat" stroke="#a81f24" stroke-width="3" stroke-linejoin="round">
+        <path d="M-30 -4 Q-38 -20 -20 -18 Q-14 -36 0 -24 Q16 -38 20 -18 Q40 -20 30 -2 Q42 14 22 16 L20 34 Q15 42 11 33 L9 20 L-4 20 L-6 44 Q-11 52 -15 43 L-15 17 Q-38 18 -30 -4Z" fill="#e8413c"/>
+        <path d="M-10 -6 L-8 -3 M8 -10 L9 -6 M3 6 L6 8" fill="none" stroke="#ffd98a" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <g id="banana" stroke="#1d1b2e" stroke-width="4" stroke-linejoin="round">
+        <path d="M-5 -26 L5 -26 L8 -8 Q28 -4 32 20 Q18 14 9 6 L6 28 Q-2 20 -4 6 Q-16 16 -32 18 Q-28 -4 -8 -8Z" fill="#ffe45c"/>
+        <path d="M-5 -26 L5 -26 L6 -18 L-6 -18Z" fill="#7a5a2c"/>
+      </g>
+      <g id="paper" stroke="#1d1b2e" stroke-width="4" stroke-linejoin="round">
+        <path d="M-20 -12 L-6 -23 L10 -19 L23 -7 L20 11 L7 22 L-12 20 L-23 5Z" fill="#fff"/>
+        <path d="M-20 -12 L-3 -5 L10 -19 M-3 -5 L4 10 L20 11 M4 10 L-12 20" fill="none" stroke="#9a9aa8" stroke-width="3"/>
+      </g>
+      <g id="can" stroke="#1d1b2e" stroke-width="4" stroke-linejoin="round">
+        <path d="M-15 -22 L15 -22 L17 -4 L12 3 L17 22 L-15 22 L-17 6 L-12 -2Z" fill="#3fb6a8"/>
+        <path d="M-15 -22 Q0 -30 15 -22 Q0 -15 -15 -22Z" fill="#dfe3e8"/>
+      </g>
+    </defs>
+  </svg>
+
+  <svg id="stage" viewBox="0 0 400 520" role="group" aria-label="Caricature de Raphaël Glucksmann à bombarder">
     <g stroke="#1d1b2e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
       <!-- Body -->
       <path d="M50 540 Q58 440 152 412 L248 412 Q342 440 350 540Z" fill="#2b2a3a"/>
@@ -107,7 +156,7 @@
       <path d="M161 392 L142 414 L166 462 L197 456Z M239 392 L258 414 L234 462 L203 456Z" fill="#fff"/>
       <path d="M142 414 L118 454 L182 535 M258 414 L282 454 L218 535" fill="none"/>
 
-      <g id="head" tabindex="0" role="button" aria-label="Mettre une gifle">
+      <g id="head" tabindex="0" role="button" aria-label="Taper sur la tête">
         <path d="M118 212 Q88 192 78 218 Q72 250 90 280 Q102 298 120 288Z M282 212 Q312 192 322 218 Q328 250 310 280 Q298 298 280 288Z" fill="#e89f82"/>
         <path d="M106 226 Q90 220 92 240 Q94 262 106 272 M294 226 Q310 220 308 240 Q306 262 294 272" fill="none" stroke="#b9694f" stroke-width="4"/>
         <path id="face" d="M112 190 Q112 78 200 76 Q288 78 288 190 L283 285 Q279 322 260 346 Q232 392 200 394 Q168 392 140 346 Q121 322 117 285Z" fill="#eeb18c"/>
@@ -140,6 +189,8 @@
         <path d="M180 276 Q169 296 187 297 Q200 309 213 297 Q231 296 220 276" fill="none" stroke-width="5"/>
         <circle id="cheekL" cx="142" cy="280" r="21" fill="#f0384f" stroke="none" opacity="0"/>
         <circle id="cheekR" cx="258" cy="280" r="21" fill="#f0384f" stroke="none" opacity="0"/>
+        <!-- Inside the head, so that stuck objects follow its moves -->
+        <g id="stuck" class="fx" stroke-width="4"></g>
       </g>
     </g>
 
@@ -150,15 +201,23 @@
     </g>
 
     <g id="hand" class="fx" opacity="0" fill="#fff" stroke="#1d1b2e" stroke-width="5" stroke-linejoin="round">
-      <path d="M-28 65 L-34 5 L-58 -18 Q-64 -34 -47 -35 L-27 -17 L-29 -66 Q-21 -80 -12 -66 L-9 -24 L-7 -79 Q2 -92 10 -79 L11 -24 L18 -71 Q28 -82 34 -69 L30 -18 L41 -49 Q51 -57 54 -44 L42 18 L30 65Z"/>
+      <path id="palm" d="M-28 65 L-34 5 L-58 -18 Q-64 -34 -47 -35 L-27 -17 L-29 -66 Q-21 -80 -12 -66 L-9 -24 L-7 -79 Q2 -92 10 -79 L11 -24 L18 -71 Q28 -82 34 -69 L30 -18 L41 -49 Q51 -57 54 -44 L42 18 L30 65Z"/>
     </g>
+    <g id="flying" class="fx"></g>
     <text id="pow" class="fx" opacity="0" text-anchor="middle" font-size="52" font-weight="900" fill="#d7263d" stroke="#fff" stroke-width="8" paint-order="stroke"></text>
   </svg>
+
+  <div id="weapons" role="group" aria-label="Choix du projectile">
+    <button data-weapon="slap" aria-pressed="true" aria-label="Gifle" title="Gifle"><svg viewBox="-66 -92 130 164" aria-hidden="true"><use href="#palm" fill="#fff" stroke="#1d1b2e" stroke-width="8" stroke-linejoin="round"/></svg></button>
+    <button data-weapon="arrow" aria-pressed="false" aria-label="Flèche à ventouse" title="Flèche à ventouse"><svg viewBox="-8 -52 104 104" aria-hidden="true"><use href="#arrow" transform="rotate(-35 44 0)"/></svg></button>
+    <button data-weapon="tomato" aria-pressed="false" aria-label="Tomate" title="Tomate"><svg viewBox="-36 -38 72 72" aria-hidden="true"><use href="#tomato"/></svg></button>
+    <button data-weapon="trash" aria-pressed="false" aria-label="Déchets" title="Déchets"><svg viewBox="-38 -36 76 76" aria-hidden="true"><use href="#banana"/></svg></button>
+  </div>
 </main>
 
 <section class="panel" id="intro">
   <h1>Slap Gluglu</h1>
-  <p>45 secondes. Raphaël Glucksmann, en caricature. Tape dessus le plus de fois possible.</p>
+  <p>45 secondes. Raphaël Glucksmann, en caricature. Gifles, flèches à ventouse, tomates, déchets : tape sur sa tête le plus de fois possible.</p>
   <button id="play">Jouer</button>
   <p><small>Parodie. Monte le son !</small></p>
 </section>
@@ -167,6 +226,7 @@
   <h2>Temps écoulé !</h2>
   <div id="score" role="status"></div>
   <p id="verdict"></p>
+  <p id="detail"></p>
   <p id="best"></p>
   <button id="replay">Rejouer</button>
   <p>Partage ton score :</p>
@@ -188,11 +248,34 @@
   const DURATION_MS = 45000;
   const SITE_URL = 'https://mpalourdio.github.io/slap-gluglu/';
   const BEST_KEY = 'slapgluglu.best';
-  const WORDS = ['PAF !', 'CLAC !', 'VLAN !', 'SCHLAC !', 'BAM !'];
+  const WEAPONS = {
+    slap: { label: 'gifle', words: ['PAF !', 'CLAC !', 'VLAN !', 'SCHLAC !', 'BAM !'] },
+    arrow: { label: 'flèche', words: ['PLOP !', 'TCHOP !', 'SCHPOK !'] },
+    tomato: { label: 'tomate', words: ['SPLATCH !', 'SPROTCH !', 'PLAF !'] },
+    trash: { label: 'déchet', words: ['POC !', 'BONK !', 'BEURK !'] }
+  };
+  const TRASH = ['banana', 'paper', 'can'];
+  // Keeps the face readable and the animations smooth on small phones.
+  const MAX_STUCK = 10;
   const QUOTE_EVERY = 10;
   const QUOTE_MS = 2800;
   // Real, verbatim quotes only: each one was checked in the linked article.
   const QUOTES = [
+    // https://fr.euronews.com/2026/12/06/presidentielle-2027-raphael-glucksmann-joue-gros-pour-son-premier-grand-meeting
+    ['Fureur contre fureur, meute contre meute, Poutine contre Poutine', 'Sur un duel Mélenchon-Le Pen, meeting de Paris, 6 décembre 2026'],
+    ['Il y aura une surprise, une belle surprise en avril et en mai.', 'Meeting de Paris, 6 décembre 2026'],
+    ['Je ne lâcherai rien, nous ne lâcherons rien.', 'Meeting de Paris, 6 décembre 2026'],
+    ['La peur de Moscou, les courbettes à Pékin, ça suffit.', 'Meeting de Paris, 6 décembre 2026'],
+    ['Le mépris de classe, c\'est fini.', 'Meeting de Paris, 6 décembre 2026'],
+    // https://lcp.fr/actualites/lors-de-son-premier-grand-meeting-parisien-raphael-glucksmann-se-reve-en-recours-d-un
+    ['Je serai un président démocrate. Ni Dieu, ni César, ni tribun.', 'Meeting de Paris, 6 décembre 2026'],
+    // https://www.franceinfo.fr/elections/reportage-ca-donne-de-l-energie-raphael-glucksmann-pour-son-premier-grand-meeting-a-paris-remobilise-ses-soutiens-et-espere-lancer-sa-campagne_8317170.html
+    ['Je n\'ai pas renoncé, moi, à changer la vie.', 'Meeting de Paris, 6 décembre 2026'],
+    ['Il nous reste 133 jours pour gagner.', 'Meeting de Paris, 6 décembre 2026'],
+    // https://lcp.fr/actualites/danse-du-ventre-a-macron-glucksmann-se-dit-desole-face-a-royal-mais-conteste-tout
+    ['Une fois que c\'est sorti, oui j\'assume.', 'Sur ses propos filmés, face à Ségolène Royal, BFMTV, octobre 2026'],
+    // https://lcp.fr/actualites/il-ne-faut-pas-que-jean-luc-melenchon-dirige-la-france-raphael-glucksmann-met-en-cause
+    ['c\'est parce qu\'il ne faut pas qu\'il dirige la France, c\'est aussi simple que ça', 'Sur Jean-Luc Mélenchon, LCP, 7 décembre 2026'],
     // https://www.ozap.com/actu/-lachez-moi-les-baskets-furieux-raphael-glucksmann-riposte-apres-des-attaques-de-manon-aubry-sur-bfmtv/644147
     ['Lâchez-moi les baskets !', 'À Manon Aubry, BFMTV, 27 mai 2024'],
     ['Vous faites de moi votre cible principale !', 'À Manon Aubry, BFMTV, 27 mai 2024'],
@@ -211,12 +294,12 @@
   const $ = id => document.getElementById(id);
   const stage = $('stage'), head = $('head');
 
-  let playing = false, slaps = 0, deadline = 0, best = 0;
+  let playing = false, hits = 0, tally = {}, weapon = 'slap', deadline = 0, best = 0;
   let audio = null, noise = null, ouchTimer = 0, quoteTimer = 0, quoteQueue = [];
   // Storage can be blocked, for example in private browsing.
   try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch { /* keep 0 */ }
 
-  const plural = n => `${n} gifle${n > 1 ? 's' : ''}`;
+  const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
   function initAudio() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -239,25 +322,42 @@
     return gain;
   }
 
-  function playSlap() {
-    if (!audio) return;
-    const now = audio.currentTime;
-    const crack = audio.createBufferSource();
-    crack.buffer = noise;
-    crack.playbackRate.value = 0.85 + Math.random() * 0.35;
+  function playNoise(frequency, volume, duration) {
+    const source = audio.createBufferSource();
+    source.buffer = noise;
+    source.playbackRate.value = 0.85 + Math.random() * 0.35;
     const filter = audio.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.value = 1700;
+    filter.frequency.value = frequency;
     filter.Q.value = 0.6;
-    crack.connect(filter).connect(envelope(1, 0.12));
-    crack.start(now);
+    source.connect(filter).connect(envelope(volume, duration));
+    source.start();
+  }
 
-    const thud = audio.createOscillator();
-    thud.frequency.setValueAtTime(220, now);
-    thud.frequency.exponentialRampToValueAtTime(70, now + 0.08);
-    thud.connect(envelope(0.5, 0.09));
-    thud.start(now);
-    thud.stop(now + 0.1);
+  function playTone(from, to, volume, duration) {
+    const now = audio.currentTime;
+    const tone = audio.createOscillator();
+    tone.frequency.setValueAtTime(from, now);
+    tone.frequency.exponentialRampToValueAtTime(to, now + duration);
+    tone.connect(envelope(volume, duration));
+    tone.start(now);
+    tone.stop(now + duration);
+  }
+
+  function playHit() {
+    if (!audio) return;
+    if (weapon === 'slap') {
+      playNoise(1700, 1, 0.12);
+      playTone(220, 70, 0.5, 0.09);
+    } else if (weapon === 'arrow') {
+      playTone(260, 950, 0.5, 0.08);
+    } else if (weapon === 'tomato') {
+      playNoise(480, 1, 0.15);
+      playTone(150, 50, 0.6, 0.13);
+    } else {
+      playTone(620, 280, 0.5, 0.07);
+      playNoise(2600, 0.3, 0.05);
+    }
   }
 
   function showOuch(on) {
@@ -265,9 +365,7 @@
     $('calm').setAttribute('visibility', on ? 'hidden' : 'visible');
   }
 
-  function animateSlap(fromRight) {
-    const dir = fromRight ? -1 : 1;
-    const x = fromRight ? 262 : 138;
+  function shakeHead(dir) {
     const origin = { transformOrigin: '200px 385px' };
     head.getAnimations().forEach(a => a.cancel());
     head.animate([
@@ -276,16 +374,76 @@
       { ...origin, transform: `rotate(${dir * -5}deg)`, offset: 0.65 },
       { ...origin, transform: 'rotate(0deg)' }
     ], { duration: 260, easing: 'ease-out' });
+  }
 
-    const flip = fromRight ? 1 : -1;
+  function animateHand(dir) {
+    const x = dir < 0 ? 262 : 138;
     $('hand').animate([
-      { transform: `translate(${x - dir * 85}px, 250px) scaleX(${flip}) rotate(35deg)`, opacity: 1 },
-      { transform: `translate(${x}px, 250px) scaleX(${flip}) rotate(-12deg)`, opacity: 1, offset: 0.35 },
-      { transform: `translate(${x + dir * 20}px, 250px) scaleX(${flip}) rotate(-25deg)`, opacity: 0 }
+      { transform: `translate(${x - dir * 85}px, 250px) scaleX(${-dir}) rotate(35deg)`, opacity: 1 },
+      { transform: `translate(${x}px, 250px) scaleX(${-dir}) rotate(-12deg)`, opacity: 1, offset: 0.35 },
+      { transform: `translate(${x + dir * 20}px, 250px) scaleX(${-dir}) rotate(-25deg)`, opacity: 0 }
     ], { duration: 200 });
+  }
+
+  function addObject(parent, shape, keyframes, options) {
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', `#${shape}`);
+    parent.append(use);
+    use.animate(keyframes, { fill: 'forwards', ...options }).onfinish = () => use.remove();
+    while (parent.childElementCount > MAX_STUCK) parent.firstElementChild.remove();
+  }
+
+  function stickArrow({ x, y }, dir) {
+    const at = (angle, dy = 0) => `translate(${x}px, ${y + dy}px) scaleX(${-dir}) rotate(${angle}deg)`;
+    const angle = Math.random() * 40 - 30;
+    addObject($('stuck'), 'arrow', [
+      { transform: `translate(${x - dir * 70}px, ${y}px) scaleX(${-dir}) rotate(${angle}deg)` },
+      { transform: at(angle), offset: 0.02 },
+      { transform: at(angle + 12), offset: 0.04 },
+      { transform: at(angle - 9), offset: 0.06 },
+      { transform: at(angle + 5), offset: 0.08 },
+      { transform: at(angle), offset: 0.1 },
+      { transform: at(angle + 4), opacity: 1, offset: 0.85 },
+      { transform: at(angle + 80, 300), opacity: 0 }
+    ], { duration: 4000 });
+  }
+
+  function splashTomato({ x, y }) {
+    const flip = Math.random() < 0.5 ? -1 : 1;
+    const at = (scaleX, scaleY, dy) => `translate(${x}px, ${y + dy}px) scale(${flip * scaleX}, ${scaleY})`;
+    addObject($('stuck'), 'splat', [
+      { transform: at(0.3, 0.3, 0), opacity: 1 },
+      { transform: at(1.25, 1.1, 0), opacity: 1, offset: 0.04 },
+      { transform: at(1, 1, 0), opacity: 1, offset: 0.08 },
+      { transform: at(0.95, 1.25, 18), opacity: 1, offset: 0.7 },
+      { transform: at(0.9, 1.4, 32), opacity: 0 }
+    ], { duration: 3000 });
+  }
+
+  function bounceTrash({ x, y }, dir) {
+    const shape = TRASH[Math.floor(Math.random() * TRASH.length)];
+    addObject($('flying'), shape, [
+      { transform: `translate(${x - dir * 90}px, ${y - 40}px) rotate(0deg)`, opacity: 1 },
+      { transform: `translate(${x}px, ${y}px) rotate(${dir * 90}deg)`, opacity: 1, offset: 0.12, easing: 'ease-out' },
+      { transform: `translate(${x - dir * 45}px, ${y - 60}px) rotate(${dir * -90}deg)`, opacity: 1, offset: 0.4, easing: 'ease-in' },
+      { transform: `translate(${x - dir * 100}px, 540px) rotate(${dir * -330}deg)`, opacity: 0 }
+    ], { duration: 850 });
+  }
+
+  function animateHit(point) {
+    // The head is pushed away from the side that was hit.
+    const dir = point.x > 200 ? -1 : 1;
+    shakeHead(dir);
+    if (weapon === 'slap') {
+      animateHand(dir);
+      $(dir < 0 ? 'cheekR' : 'cheekL').setAttribute('opacity', Math.min(0.75, 0.25 + tally.slap / 100));
+    } else if (weapon === 'arrow') stickArrow(point, dir);
+    else if (weapon === 'tomato') splashTomato(point);
+    else bounceTrash(point, dir);
 
     const pow = $('pow');
-    pow.textContent = WORDS[Math.floor(Math.random() * WORDS.length)];
+    const { words } = WEAPONS[weapon];
+    pow.textContent = words[Math.floor(Math.random() * words.length)];
     const tilt = Math.random() * 24 - 12;
     pow.animate([
       { transform: `translate(200px, 70px) rotate(${tilt}deg) scale(.5)`, opacity: 1 },
@@ -293,10 +451,16 @@
       { transform: `translate(200px, 20px) rotate(${tilt}deg) scale(1)`, opacity: 0 }
     ], { duration: 420 });
 
-    $(fromRight ? 'cheekR' : 'cheekL').setAttribute('opacity', Math.min(0.75, 0.25 + slaps / 100));
     showOuch(true);
     clearTimeout(ouchTimer);
     ouchTimer = setTimeout(() => showOuch(false), 260);
+  }
+
+  function selectWeapon(name) {
+    weapon = name;
+    document.querySelectorAll('#weapons button').forEach(button => {
+      button.setAttribute('aria-pressed', button.dataset.weapon === name);
+    });
   }
 
   function hideQuote() {
@@ -308,24 +472,27 @@
     // Leave the current quote up long enough to be read.
     if (!$('quote').hidden) return;
     if (!quoteQueue.length) {
-      quoteQueue = QUOTES.map(q => [Math.random(), q]).sort((a, b) => a[0] - b[0]).map(e => e[1]);
+      // Shuffled, but the 2026 quotes come out first: the queue is read from its end.
+      quoteQueue = QUOTES.map(q => [Math.random() + (q[1].endsWith('2026') ? 1 : 0), q])
+        .sort((a, b) => a[0] - b[0]).map(e => e[1]);
     }
     const [text, source] = quoteQueue.pop();
-    $('quoteText').textContent = `« ${text} »`;
+    $('quoteText').textContent = `«\u00a0${text}\u00a0»`;
     $('quoteSource').textContent = source;
     $('quote').hidden = false;
     quoteTimer = setTimeout(hideQuote, QUOTE_MS);
   }
 
-  function slap(fromRight) {
+  function hit(point) {
     if (!playing || performance.now() >= deadline) return;
-    slaps++;
-    $('count').textContent = slaps;
+    hits++;
+    tally[weapon]++;
+    $('count').textContent = hits;
     initAudio();
-    playSlap();
+    playHit();
     if (navigator.vibrate) navigator.vibrate(25);
-    animateSlap(fromRight);
-    if (slaps % QUOTE_EVERY === 0) showQuote();
+    animateHit(point);
+    if (hits % QUOTE_EVERY === 0) showQuote();
   }
 
   function tick() {
@@ -340,7 +507,10 @@
 
   function start() {
     initAudio();
-    slaps = 0;
+    hits = 0;
+    tally = Object.fromEntries(Object.keys(WEAPONS).map(name => [name, 0]));
+    $('stuck').replaceChildren();
+    $('flying').replaceChildren();
     $('count').textContent = 0;
     $('cheekL').setAttribute('opacity', 0);
     $('cheekR').setAttribute('opacity', 0);
@@ -354,22 +524,29 @@
   }
 
   function verdict() {
-    if (slaps === 0) return 'Pacifiste convaincu.';
-    if (slaps < 100) return 'Une simple caresse.';
-    if (slaps < 200) return 'Belle main, ça claque !';
-    if (slaps < 350) return 'Moulin à gifles homologué.';
+    if (hits === 0) return 'Pacifiste convaincu.';
+    if (hits < 100) return 'Une simple caresse.';
+    if (hits < 200) return 'Joli coup de main !';
+    if (hits < 350) return 'Machine de guerre homologuée.';
     return 'Tu as combien de mains ?!';
   }
 
+  const detail = () => Object.entries(WEAPONS)
+    .filter(([name]) => tally[name] > 0)
+    .map(([name, { label }]) => plural(tally[name], label))
+    .join(', ');
+
   function finish() {
     playing = false;
-    const record = slaps > best;
+    const record = hits > best;
     if (record) {
-      best = slaps;
+      best = hits;
       try { localStorage.setItem(BEST_KEY, best); } catch { /* record lasts for this session */ }
     }
-    $('score').textContent = slaps;
-    $('verdict').textContent = `${plural(slaps)} en 45 secondes. ${verdict()}`;
+    $('score').textContent = hits;
+    $('verdict').textContent = `${plural(hits, 'coup')} en 45 secondes. ${verdict()}`;
+    $('detail').textContent = detail();
+    $('detail').hidden = hits === 0;
     $('best').textContent = record ? 'Nouveau record !' : `Record : ${best}`;
     updateNetworkLinks();
     $('shareInfo').textContent = 'Facebook et Instagram : ton score est copié au clic, colle-le dans ton post.';
@@ -384,7 +561,7 @@
     }, 800);
   }
 
-  const shareText = () => `J'ai mis ${plural(slaps)} en 45 secondes à Slap Gluglu ! Qui dit mieux ?`;
+  const shareText = () => `J'ai mis ${plural(hits, 'coup')} en 45 secondes à Slap Gluglu${hits ? ` (${detail()})` : ''} ! Qui dit mieux ?`;
 
   function updateNetworkLinks() {
     const text = encodeURIComponent(shareText());
@@ -425,15 +602,19 @@
   // pointerdown rather than click: no delay, and each finger counts.
   head.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
-    const box = stage.getBoundingClientRect();
-    slap(event.clientX > box.left + box.width / 2);
+    // Screen to drawing coordinates; the stage itself never moves, unlike the head.
+    hit(new DOMPoint(event.clientX, event.clientY).matrixTransform(stage.getScreenCTM().inverse()));
   });
   head.addEventListener('keydown', event => {
     if (event.repeat || (event.key !== ' ' && event.key !== 'Enter')) return;
     event.preventDefault();
-    slap(slaps % 2 === 0);
+    hit({ x: hits % 2 ? 145 : 255, y: 270 });
   });
   document.addEventListener('contextmenu', event => event.preventDefault());
+  $('weapons').addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (button) selectWeapon(button.dataset.weapon);
+  });
   $('play').addEventListener('click', start);
   $('replay').addEventListener('click', start);
   $('share').addEventListener('click', share);
