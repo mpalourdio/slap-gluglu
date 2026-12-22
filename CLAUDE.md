@@ -1,6 +1,6 @@
 # Slap Gluglu
 
-Mobile-first parody browser game: hit a caricature as many times as possible in 45 seconds, with a slap, toy suction arrows, tomatoes or trash.
+Mobile-first parody browser game: hit a caricature as many times as possible in 45 seconds, with a slap, toy suction arrows, dachshund poop or trash.
 Live at https://mpalourdio.github.io/slap-gluglu/
 
 ## Structure
