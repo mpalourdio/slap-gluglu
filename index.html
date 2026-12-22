@@ -259,6 +259,7 @@
   const TRASH = ['banana', 'paper', 'can'];
   // Keeps the face readable and the animations smooth on small phones.
   const MAX_STUCK = 10;
+  const TOGETHER_MS = 50;
   const QUOTE_EVERY = 10;
   const QUOTE_MS = 2800;
   // Real, verbatim quotes only: each one was checked in the linked article.
@@ -602,9 +603,14 @@
     await copyScore(`${shareText()} ${SITE_URL}`);
   }
 
-  // pointerdown rather than click: no delay, and each finger counts.
+  // pointerdown rather than click: no delay, and both hands can alternate.
+  let lastPress = -Infinity;
   head.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
+    // Fingers landing together count as a single hit.
+    const together = event.timeStamp - lastPress < TOGETHER_MS;
+    lastPress = event.timeStamp;
+    if (together) return;
     // Screen to drawing coordinates; the stage itself never moves, unlike the head.
     hit(new DOMPoint(event.clientX, event.clientY).matrixTransform(stage.getScreenCTM().inverse()));
   });

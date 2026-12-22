@@ -22,7 +22,7 @@ Live at https://mpalourdio.github.io/slap-gluglu/
 - Projectiles are SVG shapes in `<defs>`, drawn around their impact point. A new one needs an entry in `WEAPONS`, a button in `#weapons`, a sound in `playHit` and an animation in `animateHit`. Keep them cartoonish: no realistic weapon, no blood.
 - `#stuck` is inside the head so that objects follow it; `#flying` is outside. Each is capped at `MAX_STUCK`.
 - Quotes whose source ends with `2026` are shown first (`showQuote`).
-- Hits use `pointerdown`, not `click`, so that every finger counts without delay.
+- Hits use `pointerdown`, not `click`, so that alternating hands count without delay. Presses less than `TOGETHER_MS` apart count as one hit, so that several fingers at once don't inflate the score.
 - Sound is synthesized with Web Audio and must be unlocked from a user gesture (`initAudio`).
 - `SITE_URL` in the JS and the Open Graph tags both hold the public URL: change them together.
 - Facebook ignores prefilled text, and Instagram has no web URL to prefill a post, hence the copy to clipboard.

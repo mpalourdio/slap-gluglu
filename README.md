@@ -8,7 +8,7 @@ Petit jeu parodique pour navigateur, pensé d'abord pour le smartphone : 45 seco
 
 ## Fonctionnalités
 
-- Chrono de 45 secondes et compteur de coups, jouable à plusieurs doigts ou au clavier (Entrée ou Espace, une fois la tête sélectionnée)
+- Chrono de 45 secondes et compteur de coups, jouable à deux mains (des doigts posés en même temps comptent pour un seul coup) ou au clavier (Entrée ou Espace, une fois la tête sélectionnée)
 - Quatre projectiles au choix : gifle, flèche à ventouse, crotte de teckel et déchets, avec le détail en fin de partie
 - Sons synthétisés, animations et vibration (si l'appareil le permet)
 - Une vraie citation, avec son contexte et sa date, tous les 10 coups environ, les plus récentes d'abord
